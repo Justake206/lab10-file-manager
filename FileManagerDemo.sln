@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36414.22 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "FileManagerDemo", "FileManagerDemo\FileManagerDemo.vcxproj", "{A8897D8A-77A2-4AF8-8C51-C444F1137AEE}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A8897D8A-77A2-4AF8-8C51-C444F1137AEE}.Debug|x64.ActiveCfg = Debug|x64
+		{A8897D8A-77A2-4AF8-8C51-C444F1137AEE}.Debug|x64.Build.0 = Debug|x64
+		{A8897D8A-77A2-4AF8-8C51-C444F1137AEE}.Release|x64.ActiveCfg = Release|x64
+		{A8897D8A-77A2-4AF8-8C51-C444F1137AEE}.Release|x64.Build.0 = Release|x64
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {5142441C-12B5-4103-913B-C3B7D012BD43}
+	EndGlobalSection
+EndGlobal
