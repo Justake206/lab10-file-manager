@@ -73,7 +73,7 @@ FileManagerDemo/
 ├── mainwindow.h / .cpp        ← MainWindow (Q_OBJECT): UI, слоты, наблюдатель
 ├── projectdata.h / .cpp       ← ProjectData (без Q_OBJECT): JSON/Text/Binary
 └── screenshots/
-
+```
 Пример работы программы
 Скриншот 1. Главное окно
 ![Главное окно](screenshots/01-window.png)
