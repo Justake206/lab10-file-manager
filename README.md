@@ -81,16 +81,17 @@ FileManagerDemo/
 1. Как показать дерево каталогов в окне?
 Используйте связку QFileSystemModel + QTreeView. QFileSystemModel предоставляет данные файловой системы, а QTreeView отображает их в виде дерева. Ключевой момент: модель не начнёт загружать данные, пока вы не вызовете setRootPath().
 
-cpp
+
 QFileSystemModel *model = new QFileSystemModel(this);
 model->setRootPath(QDir::currentPath()); // Задаём корень
 QTreeView *tree = new QTreeView(this);
 tree->setModel(model);
 tree->setRootIndex(model->index(QDir::currentPath())); // Указываем, что показывать
+
 2. Как получить размер, даты и права файла, не открывая его?
 Класс QFileInfo даёт метаданные без открытия содержимого. Методы: size() (размер), lastModified()/created() (даты), permissions() (права).
 
-cpp
+
 QFileInfo info("D:/file.txt");
 qint64 size = info.size();
 QDateTime mod = info.lastModified();
@@ -98,37 +99,38 @@ QFile::Permissions perms = info.permissions();
 3. Как узнать свободное место на диске перед копированием?
 Класс QStorageInfo. bytesAvailable() возвращает доступное пользователю место (может быть меньше общего свободного из-за квот), bytesFree() — общее свободное место на томе.
 
-cpp
+
 QStorageInfo storage("D:/");
 qint64 available = storage.bytesAvailable();
+
 4. Как скопировать файл и корректно обработать существующее назначение?
 QFile::copy() не перезаписывает существующий файл — он вернёт false, если файл с таким именем уже есть. Поэтому сначала проверяйте существование или удаляйте/переименовывайте назначение вручную.
 
-cpp
+
 if (QFile::exists(newPath)) {
     // Вариант: удалить или переименовать старое
     QFile::remove(newPath);
 }
 bool ok = QFile::copy(oldPath, newPath);
+
 5. Как переименовать файл и не потерять данные при занятом имени?
 QFile::rename() также не перезаписывает существующий файл — вернёт false. Если имя занято, сначала обработайте конфликт (удалить/переименовать старый файл), и только потом вызывайте rename.
 
-cpp
+
 if (!QFile::rename(oldName, newName)) {
-    // Имя занято или другая ошибка — обработать
-}
+    // Имя занято или другая ошибка — обработать}
+
 6. Как удалить каталог с содержимым и почему файловый метод не подходит?
 Файловый метод (QFile::remove) удаляет только файлы, не каталоги. Для каталога с содержимым используйте QDir::removeRecursively() — он рекурсивно удаляет всё внутри.
 
-cpp
 QDir dir("D:/temp_folder");
 bool ok = dir.removeRecursively();
 Почему не файловый метод: QFile::remove не умеет работать с каталогами; для пустого каталога есть QDir::rmdir(), но он требует пустоты.
 
+
 7. Как сохранить данные проекта в JSON и прочитать обратно?
 Используйте QJsonDocument, QJsonObject, QJsonArray. Запись: собрать объект → QJsonDocument(obj).toJson() → записать в QFile. Чтение: прочитать файл → QJsonDocument::fromJson() → object().
 
-cpp
 // Сохранение
 QJsonObject obj;
 obj["name"] = "Project";
@@ -140,10 +142,11 @@ file.write(QJsonDocument(obj).toJson());
 file.open(QIODevice::ReadOnly);
 QJsonDocument doc = QJsonDocument::fromJson(file.readAll());
 QJsonObject loaded = doc.object();
+
 8. Как сделать сохранение надёжным при переполнении диска?
 Используйте QSaveFile. Он пишет во временный файл, и только при успехе (вызов commit()) атомарно заменяет целевой файл. При ошибке (например, диск полон) временный файл удаляется, а старые данные остаются нетронутыми.
 
-cpp
+
 QSaveFile file("data.json");
 if (file.open(QIODevice::WriteOnly)) {
     file.write(data);
@@ -151,39 +154,45 @@ if (file.open(QIODevice::WriteOnly)) {
         // Ошибка записи — старый файл цел
     }
 }
+
 9. Как правильно выбрать место для файлов приложения на разных системах?
 Класс QStandardPaths. Для данных приложения используйте AppDataLocation (постоянные данные) или AppLocalDataLocation (локальные). Он вернёт корректный путь для Windows/macOS/Linux.
 
-cpp
+
 QString dataDir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+
 10. Как записать и прочитать текстовый файл с кириллицей?
 QTextStream по умолчанию использует UTF-8, что корректно для кириллицы. Явно задайте кодировку для надёжности: setEncoding(QStringConverter::Utf8).
 
-cpp
+
 QFile file("text.txt");
 file.open(QIODevice::WriteOnly);
 QTextStream out(&file);
 out.setEncoding(QStringConverter::Utf8);
 out << "Привет, мир!";
+
 11. Как записать и прочитать бинарный файл, чтобы он читался в будущем?
 QDataStream обеспечивает независимость от порядка байт и ОС. Для совместимости в будущем: зафиксируйте версию потока (setVersion(QDataStream::Qt_6_0)) и запишите заголовок с магическим числом и версией формата в начале файла.
 
-cpp
+
 QDataStream out(&file);
 out.setVersion(QDataStream::Qt_6_0);
 out << (quint32)0xA0B0C0D0; // Магическое число
 out << (qint32)1;            // Версия формата
 // ... данные
+
 12. Как отреагировать на изменение файла другой программой?
 QFileSystemWatcher отслеживает пути и emits сигнал fileChanged(const QString&) при изменении, переименовании или удалении файла.
 
-cpp
+
+
 QFileSystemWatcher *watcher = new QFileSystemWatcher(this);
 watcher->addPath("D:/config.ini");
 connect(watcher, &QFileSystemWatcher::fileChanged, this, [](const QString &path){
     qDebug() << "Файл изменён:" << path;
 });
 Нюанс: после переименования/удаления файла watcher перестаёт его отслеживать — нужно заново вызвать addPath().
+
 
 13. Как показать контекстное меню на дереве?
 Установите политику Qt::CustomContextMenu для QTreeView и подключитесь к сигналу customContextMenuRequested(const QPoint&). В слоте создайте QMenu и вызовите exec().
